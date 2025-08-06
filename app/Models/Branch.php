@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Branch extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'name',
+        'address',
+        'contact_number',
+        'status',
+    ];
+
+    public function added_by()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
+    }
+}
