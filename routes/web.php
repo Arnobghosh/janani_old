@@ -13,6 +13,7 @@ use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ColorController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\BorrowController;
+use App\Http\Controllers\BranchController;
 use App\Http\Controllers\InvestController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\CompanyController;
@@ -36,6 +37,7 @@ use App\Http\Controllers\CommissionController;
 use App\Http\Controllers\SaleReturnController;
 use App\Http\Controllers\OpeningStockController;
 use App\Http\Controllers\BorrowHistoryController;
+use App\Http\Controllers\RefundExpenseController;
 use App\Http\Controllers\CourierPaymentController;
 use App\Http\Controllers\PurchaseReturnController;
 use App\Http\Controllers\UserPermissionController;
@@ -44,7 +46,6 @@ use App\Http\Controllers\BankTransactionController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\WarrantyReceiveProductController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\BranchController;
 
 /*
 |--------------------------------------------------------------------------
@@ -200,7 +201,8 @@ Route::middleware('auth')->group(function () {
 
     # EXPENSE CATEGORY
     Route::resource('expensecategory', ExpenseCategoryController::class);
-    Route::resource('expense', ExpenseController::class);
+    Route::resource('refundexpense', RefundExpenseController::class);
+    Route::resource('expense', controller: ExpenseController::class);
     Route::get('expensedata', [ExpenseController::class, 'expensedata'])->name('expense.data');
 
     # SETTINGS SECTION

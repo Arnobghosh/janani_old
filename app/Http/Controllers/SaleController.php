@@ -36,6 +36,7 @@ use App\Models\CampaignProduct;
 use App\Models\ExpenseCategory;
 use Yajra\Datatables\Datatables;
 use App\Models\DeleteSaleProduct;
+use App\Models\RefundExpense;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -183,16 +184,19 @@ class SaleController extends Controller
         $all_expense      = ExpenseCategory::when($this->branch_id > 0, function ($query) {
             return $query->where('branch_id', $this->branch_id);
         })->where('status', 1)->orderBy('category_name', 'asc')->get(['id', 'category_name']);
+        $all_refund_expense      = RefundExpense::when($this->branch_id > 0, function ($query) {
+            return $query->where('branch_id', $this->branch_id);
+        })->where('status', 1)->orderBy('name', 'asc')->get(['id', 'name']);
         $all_branch = Branch::when($this->branch_id > 0, function ($query) {
             return $query->where('id', $this->branch_id);
         })->get();
 
-        return view('sale.create', compact('customers',  'all_bank', 'all_supplier', 'all_company', 'all_area', 'all_dsr','all_branch','all_category','all_delivery','all_staff','all_expense'));
+        return view('sale.create', compact('customers',  'all_bank', 'all_supplier', 'all_company', 'all_area', 'all_dsr','all_branch','all_category','all_delivery','all_staff','all_expense','all_refund_expense'));
     }
 
     public function store(Request $request)
     {
-        // dd($request->all());
+        dd($request->all());
         $invoice_data           = json_decode($request->invoice_product);
         $staff_id               = $request->staff_id;
         $area_id                = $request->area_id;

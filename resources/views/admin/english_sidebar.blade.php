@@ -380,6 +380,11 @@
 
             @can('view expense category')
                 <li class="{{ request()->routeIs('expensecategory.index') ? 'active' : '' }}">
+                    <a href="{{ route('refundexpense.index') }}">Refund Expense</a>
+                </li>
+            @endcan
+            @can('view expense category')
+                <li class="{{ request()->routeIs('expensecategory.index') ? 'active' : '' }}">
                     <a href="{{ route('expensecategory.index') }}">Expense Category</a>
                 </li>
             @endcan
