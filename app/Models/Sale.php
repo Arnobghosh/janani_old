@@ -78,9 +78,13 @@ class Sale extends Model
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
-    public function staff()
+    public function dsr()
     {
-        return $this->belongsTo(User::class, 'staff_id', 'id');
+        return $this->belongsTo(User::class, 'dsr_id', 'id');
+    }
+    public function delivery()
+    {
+        return $this->belongsTo(User::class, 'delivery_id', 'id');
     }
 
     public function customer()
@@ -117,9 +121,9 @@ class Sale extends Model
         return $this->morphMany(BankTransaction::class, 'transactionable');
     }
 
-    public function productLedgers()
+    public function stockLedgers()
     {
-        return $this->morphMany(ProductLedger::class, 'transactionable');
+        return $this->morphMany(StockLedger::class, 'transactionable');
     }
 
     public function customerledger()

@@ -5,18 +5,22 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class ProductLedger extends Model
+class StockLedger extends Model
 {
     use HasFactory;
 
-    protected $table = 'product_ledgers';
+    protected $table = 'stock_ledgers';
     protected $primary_id = 'id';
 
     protected $guarded = [];
 
-    public function product()
+    public function category()
     {
-        return $this->belongsTo(Product::class,);
+        return $this->belongsTo(Category::class,);
+    }
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class,);
     }
 
     public function company()

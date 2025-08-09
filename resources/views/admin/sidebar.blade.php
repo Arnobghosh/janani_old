@@ -67,9 +67,10 @@
 <!-- CSS -->
 <!-- BEGIN: Sidebar-->
 <div class="page-sidebar custom-scroll scrollable-content" id="sidebar">
-    <div class="sidebar-header"><a class="sidebar-brand" href="{{ URL::to('dashboard') }}">IT Plan BD</a><a
-            class="sidebar-brand-mini" href="index.html">Rd</a><span class="sidebar-points"><span
-                class="badge badge-success badge-point mr-2"></span><span
+    <div class="sidebar-header"><a class="sidebar-brand" href="{{ URL::to('dashboard') }}">{{ Auth::user()->name }}</a><a
+            class="sidebar-brand-mini"
+            href="index.html">{{ strtoupper(substr(Auth::user()->name, 0, 1) . substr(strstr(Auth::user()->name, ' '), 1, 1)) }}</a><span
+            class="sidebar-points"><span class="badge badge-success badge-point mr-2"></span><span
                 class="badge badge-danger badge-point mr-2"></span><span
                 class="badge badge-warning badge-point"></span></span></div>
     <ul class="sidebar-menu metismenu">

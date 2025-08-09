@@ -16,15 +16,18 @@
                             <tr>
                                 <th>SL</th>
                                 <th>Date</th>
-                                <th>Added By</th>
-                                <th>Invoice</th>
-                                <th>Total Sale</th>
+                                <th>DSR</th>
+                                <th>Delivery Man</th>
                                 <th>Total Amount</th>
+                                <th>Total Return</th>
                                 <th>Total Damage</th>
-                                <th>Return Value</th>
-                                <th>Damage Value</th>
+                                <th>Customer Due</th>
+                                <th>Staff Due</th>
                                 <th>Collection</th>
-                                <th>Action</th>
+                                <th>Expense</th>
+                                <th>Refund Expense</th>
+                                <th>Discount</th>
+                                {{-- <th>Action</th> --}}
                             </tr>
                         </thead>
 
@@ -82,31 +85,13 @@
                     }
                 },
                 {
-                    data: 'added_by.name',
-                    name: 'added_by.name'
+                    data: 'dsr.name',
+                    name: 'dsr.name'
                 },
                 {
-                    data: 'invoice',
-                    name: 'invoice'
+                    data: 'delivery.name',
+                    name: 'delivery.name'
                 },
-                // {
-                //     data: 'manual_invoice',
-                //     name: 'manual_invoice'
-                // },
-                {
-                    data: 'total_sale_quantity',
-                    name: 'total_sale_quantity',
-                    render: function(data, type, row) {
-                        return (row.total_sale_quantity || 0) - (row.total_return_quantity || 0);
-                    }
-                },
-                // {
-                //     data: 'total_free_quantity',
-                //     name: 'total_free_quantity',
-                //     render: function(data, type, row) {
-                //         return (row.total_free_quantity || 0) - (row.total_return_free_quantity || 0);
-                //     }
-                // },
                 {
                     data: 'total_amount',
                     name: 'total_amount',
@@ -114,14 +99,6 @@
                         let value = (row.total_amount || 0) - (row.discount_amount || 0);
                         return value.toFixed(2);
                     }
-                },
-                // {
-                //     data: 'total_discount',
-                //     name: 'total_discount'
-                // },
-                {
-                    data: 'total_damage_quantity',
-                    name: 'total_damage_quantity'
                 },
                 {
                     data: 'total_return_amount',
@@ -138,20 +115,52 @@
                     }
                 },
                 {
+                    data: 'total_customer_due',
+                    name: 'total_customer_due'
+                },
+
+                {
+                    data: 'total_staff_due',
+                    name: 'total_staff_due',
+
+                },
+                {
                     data: 'collection_amount',
                     name: 'collection_amount',
                     render: function(data) {
                         return (parseFloat(data) || 0).toFixed(2);
                     }
                 },
+                {
+                    data: 'total_expense',
+                    name: 'total_expense'
+                },
+                // {
+                //     data: 'total_free_quantity',
+                //     name: 'total_free_quantity',
+                //     render: function(data, type, row) {
+                //         return (row.total_free_quantity || 0) - (row.total_return_free_quantity || 0);
+                //     }
+                // },
+
+                {
+                    data: 'total_refund_expense',
+                    name: 'total_refund_expense'
+                },
+                {
+                    data: 'total_discount',
+                    name: 'total_discount'
+                },
+
+
                 // {
                 //     data: 'remarks',
                 //     name: 'remarks'
                 // },
-                {
-                    data: 'action',
-                    name: 'action'
-                }
+                // {
+                //     data: 'action',
+                //     name: 'action'
+                // }
             ]
         });
 

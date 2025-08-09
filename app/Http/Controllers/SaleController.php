@@ -27,6 +27,7 @@ use App\Models\DamageStock;
 use App\Models\SaleProduct;
 use App\Models\StaffLedger;
 use Illuminate\Http\Request;
+use App\Models\RefundExpense;
 use App\Models\CourierPayment;
 use App\Models\CourierService;
 use App\Models\CustomerLedger;
@@ -36,8 +37,8 @@ use App\Models\CampaignProduct;
 use App\Models\ExpenseCategory;
 use Yajra\Datatables\Datatables;
 use App\Models\DeleteSaleProduct;
-use App\Models\RefundExpense;
 use Illuminate\Support\Facades\DB;
+use App\Models\RefundExpenseLedger;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 
@@ -129,7 +130,7 @@ class SaleController extends Controller
 
     public function sale_list()
     {
-        $posts = Sale::with('added_by', 'customer')->OrderBy('id', 'desc');
+        $posts = Sale::with('added_by', 'customer', 'delivery', 'dsr')->OrderBy('id', 'desc');
         return DataTables::of($posts)
             ->addIndexColumn()
             ->addColumn('action', function ($data) {
@@ -161,10 +162,10 @@ class SaleController extends Controller
         $customers      = Customer::when($this->branch_id > 0, function ($query) {
             return $query->where('branch_id', $this->branch_id);
         })->orderBy('full_name', 'asc')->get(['id', 'full_name', 'mobile', 'due_amount', 'address']);
-        
+
         $all_bank       = Bank::orderBy('bank_name', 'asc')->get();
         $all_category   = Category::where('status', 1)->orderBy('id', 'asc')->get();
-        
+
         $all_supplier   = Supplier::orderBy('supplier_name', 'asc')->get();
         $all_company    = Company::when($this->branch_id > 0, function ($query) {
             return $query->where('branch_id', $this->branch_id);
@@ -191,18 +192,35 @@ class SaleController extends Controller
             return $query->where('id', $this->branch_id);
         })->get();
 
-        return view('sale.create', compact('customers',  'all_bank', 'all_supplier', 'all_company', 'all_area', 'all_dsr','all_branch','all_category','all_delivery','all_staff','all_expense','all_refund_expense'));
+        return view('sale.create', compact('customers',  'all_bank', 'all_supplier', 'all_company', 'all_area', 'all_dsr', 'all_branch', 'all_category', 'all_delivery', 'all_staff', 'all_expense', 'all_refund_expense'));
     }
 
     public function store(Request $request)
     {
-        dd($request->all());
-        $invoice_data           = json_decode($request->invoice_product);
-        $staff_id               = $request->staff_id;
-        $area_id                = $request->area_id;
-        $grand_total            = $request->grand_total;
-        $invoice                = $request->invoice;
-        $remarks                = $request->remarks;
+        // dd($request->all());
+        // Assign all incoming values to variables
+        $area_id              = $request->area_id;
+        $dsr_id               = $request->dsr_id;
+        $delivery_id          = $request->delivery_id;
+        $remarks              = $request->remarks;
+        $invoice              = $request->invoice;
+        $grand_total          = $request->grand_total;
+        $sale_value_1         = $request->sale_value_1;
+        $sale_value_2         = $request->sale_value_2;
+        $sale_return_1        = $request->sale_return_1;
+        $sale_return_2        = $request->sale_return_2;
+        $damage_1             = $request->damage_1;
+        $damage_2             = $request->damage_2;
+        $due_amount           = $request->due_amount;
+        $discount_amount      = $request->discount_amount;
+        $branch_id            = $request->branch_id;
+
+        // JSON lists (decode if needed)
+        $staff_due_list       = json_decode($request->staff_due_list, true);
+        $expense_list         = json_decode($request->expense_list, true);
+        $refund_expense_list  = json_decode($request->refund_expense_list, true);
+        $customer_due_list    = json_decode($request->customer_due_list, true);
+        $banks_datas          = json_decode($request->banks_datas, true);
         $sale_date              = date("Y-m-d", strtotime($request->sale_date));
 
         if ($invoice != "") {
@@ -228,199 +246,293 @@ class SaleController extends Controller
             // 5 = total amount
 
             # SERIAL TESTING
-            $total_box_quantity  = 0;
-            $total_quantity      = 0;
+
             $total_free_quantity = 0;
             $total_sale_quanity  = 0;
             $total_sale_cost     = 0;
             $total_sale_amount   = 0;
+            $total_sale_return_cost     = 0;
+            $total_sale_return_amount   = 0;
+            $total_damage_cost     = 0;
+            $total_damage_amount   = 0;
             $total_campaign_dis  = 0;
-            $new_array_data      = [];
-            foreach ($invoice_data as $key => $value) {
+            $total_staff_due     = 0;
+            $total_expense       = 0;
+            $total_expense       = 0;
+            $total_refund_expense = 0;
+            $total_customer_due  = 0;
+            $total_collection_amount = 0;
 
-                $test_product_id    = $value[0];
-                $text_sale_price    = $value[1];
-                $text_box_quantity  = $value[2];
-                $test_quantity      = $value[3];
-                $test_free_quantity = $value[4];
-                $test_total_amount  = $value[5];
-                $test_campaign_dis  = $value[6];
-
-
-                $check_product_info       = Product::find($test_product_id);
-                $check_stock_info_siam    = Stock::where('product_id', $test_product_id)->first();
-                $sumqty = ($check_product_info->box_size * $text_box_quantity) + ($test_quantity + $test_free_quantity);
-
-                if (!$check_stock_info_siam) {
-                    return $response_data = [
-                        'status' => 'color_stock_not_availabe',
-                        'message' => 'Stock Not Found' . $check_product_info->product_name,
-                    ];
-                    return response()->json($response_data);
+            if (!empty($staff_due_list)) {
+                foreach ($staff_due_list as $staff) {
+                    $total_staff_due += $staff[1];
                 }
-
-                if ($check_stock_info_siam->available_stock < $sumqty) {
-                    return $response_data = [
-                        'status' => 'color_stock_not_availabe',
-                        'message' => 'Sale Quantity Bigger Then Available Stock - ' . $check_product_info->product_name,
-                    ];
-                    return response()->json($response_data);
-                }
-
-                $total_box_quantity       += $text_box_quantity;
-                $total_quantity           += $test_quantity;
-                $total_free_quantity      += $test_free_quantity;
-                // $total_campaign_dis       += $test_campaign_dis;
-                $total_row_sum_quantity   = $sumqty - $test_free_quantity;
-
-                $total_sale_quanity       += $sumqty - $test_free_quantity;
-
-                $test_sale_cost             = $check_stock_info_siam->purchase_price * ($sumqty - $test_free_quantity);
-                $test_sale_amount           = $text_sale_price * ($sumqty - $test_free_quantity);
-                $total_sale_cost            += $test_sale_cost;
-                $total_sale_amount          += $test_sale_amount;
-
-
-                $free_qty = 0;
-                $campaign = Campaign::where('status', 1)
-                    ->whereHas('campaignProduct', function ($query) use ($test_product_id, $sale_date) {
-                        $query->where('product_id', $test_product_id)
-                            ->whereDate('start_date', '<=', $sale_date)
-                            ->whereDate('end_date', '>=', $sale_date);
-                    })
-                    ->with(['campaignProduct' => function ($q) use ($test_product_id) {
-                        $q->where('product_id', $test_product_id);
-                    }])->first();
-
-                $discount_valuse = 0;
-                if ($campaign && $campaign->campaignProduct->isNotEmpty()) {
-                    $campaignProduct = CampaignProduct::where('campaign_id', $campaign->id)
-                        ->where('product_id', $test_product_id)
-                        ->where('discount_qty', '<=', $total_row_sum_quantity)
-                        ->orderBy('discount_qty', 'desc')
-                        ->first();
-
-
-
-                    if ($campaignProduct) {
-                        if ($campaignProduct->discount_type == 'amount' &&  $campaignProduct->discount_amount > 0) {
-
-                            if ($total_row_sum_quantity >= $campaignProduct->discount_qty) {
-                                $times2 = floor($total_row_sum_quantity / $campaignProduct->discount_qty);
-                                $discount_valuse = $times2 * $campaignProduct->discount_amount;
-                            }
-                        }
-                    }
-                }
-                $total_campaign_dis += $discount_valuse;
             }
+            if (!empty($expense_list)) {
+                foreach ($expense_list as $expense) {
+                    $total_expense += $expense[1];
+                }
+            }
+
+            if (!empty($refund_expense_list)) {
+                foreach ($refund_expense_list as $refund_expense) {
+                    $total_refund_expense += $refund_expense[1];
+                }
+            }
+            if (!empty($customer_due_list)) {
+                foreach ($customer_due_list as $customer_due) {
+                    $total_customer_due += $customer_due[1];
+                }
+            }
+            if (!empty($banks_datas)) {
+                foreach ($banks_datas as $bank_data) {
+                    $total_collection_amount += $bank_data[2];
+                }
+            }
+
+            $categories = Category::all();
+            foreach ($categories as $idx => $category) {
+                $index = $idx + 1;
+                $variable = "sale_value_" . $index;
+                $variable2 = "sale_return_" . $index;
+                $variable3 = "damage_" . $index;
+
+                // dd($variable);
+
+                $value = $$variable ?? 0;      // get variable value or 0 if not set
+                $return = $$variable2 ?? 0;
+                $damage = $$variable3 ?? 0;
+
+                $total_sale_amount += $value;
+                $total_sale_cost += ($value - (($value * $category->profit) / 100));
+                $total_sale_return_amount += $return;
+                $total_sale_return_cost += ($return - (($return * $category->profit) / 100));
+                $total_damage_amount += $damage;
+                $total_damage_cost += ($damage - (($damage * $category->profit) / 100));
+            }
+
 
             $sale_invoice   = "INV-" . time();
             $data                       = new Sale;
             $data->user_id              = Auth::id();
+            $data->branch_id            = $branch_id;
             $data->invoice              = $sale_invoice;
             $data->manual_invoice       = $invoice;
-            $data->staff_id             = $staff_id;
+            $data->dsr_id               = $dsr_id;
+            $data->delivery_id          = $delivery_id;
             $data->area_id              = $area_id;
             $data->total_sale_cost      = $total_sale_cost;
             $data->total_amount         = $total_sale_amount;
-            $data->total_box_quantity   = $total_box_quantity;
-            $data->total_quantity       = $total_quantity;
-            $data->total_free_quantity  = $total_free_quantity;
-            $data->campaign_discount    = $total_campaign_dis;
-            $data->total_sale_quantity  = $total_sale_quanity;
-            $data->total_discount       = 0;
+            $data->total_discount       = $discount_amount;
+            $data->sale_value_1         = $sale_value_1;
+            $data->sale_value_2         = $sale_value_2;
+            $data->sale_return_1        = $sale_return_1;
+            $data->sale_return_2        = $sale_return_2;
+            $data->damage_1             = $damage_1;
+            $data->damage_2             = $damage_2;
+            $data->total_return_amount  = $total_sale_return_amount;
+            $data->total_return_cost    = $total_sale_return_cost;
+            $data->total_damage_amount  = $total_damage_amount;
+            $data->total_damage_cost    = $total_damage_cost;
+            $data->total_refund_expense = $total_refund_expense;
+            $data->collection_amount    = $total_collection_amount;
+            $data->total_staff_due      = $total_staff_due;
+            $data->total_customer_due   = $total_customer_due;
+            $data->total_expense        = $total_expense;
             $data->remarks              = $remarks;
             $data->sale_date            = $sale_date;
             $data->on_sale_date         = $sale_date . " " . date("H:i:s");
             $data->save();
+            // dd($data);
             $sale_id                    = $data->id;
 
+            foreach ($categories as $idx => $category) {
+                $index = $idx + 1;
+                $variable = "sale_value_" . $index;
+                $variable2 = "sale_return_" . $index;
+                $variable3 = "damage_" . $index;
 
-            foreach ($invoice_data as $sale_data) {
-                $product_id    = $sale_data[0];
-                $sale_price    = $sale_data[1];
-                $box_quantity  = $sale_data[2];
-                $quantity      = $sale_data[3];
-                $free_quantity = $sale_data[4];
-                $total_amount  = $sale_data[5];
+                // dd($variable);
 
+                $value = $$variable ?? 0;      // get variable value or 0 if not set
+                $return = $$variable2 ?? 0;
+                $damage = $$variable3 ?? 0;
 
-                $stock_infos_siam         = Stock::where('product_id', $product_id)->first();
-                $check_product_info       = Product::findOrFail($product_id);
-                $sumqty = ($check_product_info->box_size * $box_quantity) + ($quantity + $free_quantity);
-
-                $sale_cost_per = $stock_infos_siam->purchase_price;
-
-
-
-                $totalQty = ($box_quantity * $check_product_info->box_size) +  $quantity;
-
+                $total_sale_amount = $value;
+                $total_sale_cost = ($value - (($value * $category->profit) / 100));
+                $total_sale_return_amount = $return;
+                $total_sale_return_cost = ($return - (($return * $category->profit) / 100));
+                $total_damage_amount = $damage;
+                $total_damage_cost = ($damage - (($damage * $category->profit) / 100));
 
 
-                $campaign = Campaign::where('status', 1)
-                    ->whereHas('campaignProduct', function ($query) use ($product_id, $sale_date) {
-                        $query->where('product_id', $product_id)
-                            ->whereDate('start_date', '<=', $sale_date)
-                            ->whereDate('end_date', '>=', $sale_date);
-                    })
-                    ->with(['campaignProduct' => function ($q) use ($product_id) {
-                        $q->where('product_id', $product_id);
-                    }])->first();
+                if ($total_sale_amount > 0) {
+                    $data->stockLedgers()->create([
+                        'user_id'               => Auth::user()->id,
+                        'purpose'               => "Sale",
+                        'category_id'           => $category->id,
+                        'type'                  => 1,
+                        'in'                    => "0",
+                        'out'                   => $total_sale_cost,
+                        'transaction_date'      => $sale_date,
+                        'on_transaction_date'   => $sale_date . ' ' . date('H:i:s')
+                    ]);
+                    $category->stock_value -= $total_sale_cost;
+                    $category->save();
+                }
+                if ($total_sale_return_amount > 0) {
+                    $data->stockLedgers()->create([
+                        'user_id'               => Auth::user()->id,
+                        'purpose'               => "Sale",
+                        'category_id'           => $category->id,
+                        'type'                  => 1,
+                        'out'                   => "0",
+                        'in'                    => $total_sale_return_cost,
+                        'transaction_date'      => $sale_date,
+                        'on_transaction_date'   => $sale_date . ' ' . date('H:i:s')
+                    ]);
+                    $category->stock_value += $total_sale_return_cost;
+                    $category->save();
+                }
+                if ($total_damage_cost > 0) {
+                    $data->stockLedgers()->create([
+                        'user_id'               => Auth::user()->id,
+                        'purpose'               => "Sale",
+                        'category_id'           => $category->id,
+                        'type'                  => 2,
+                        'out'                   => "0",
+                        'in'                    => $total_damage_cost,
+                        'transaction_date'      => $sale_date,
+                        'on_transaction_date'   => $sale_date . ' ' . date('H:i:s')
+                    ]);
+                    $category->damage_stock += $total_damage_cost;
+                    $category->save();
+                }
+            }
 
-                $discount_valuse = 0;
-                if ($campaign && $campaign->campaignProduct->isNotEmpty()) {
-                    $campaignProduct = CampaignProduct::where('campaign_id', $campaign->id)
-                        ->where('product_id', $product_id)
-                        ->where('discount_qty', '<=', $totalQty)
-                        ->orderBy('discount_qty', 'desc')
-                        ->first();
+
+            if (!empty($banks_datas)) {
+                foreach ($banks_datas as $bank_data) {
+                    $bank_id = $bank_data[0];
+                    $referance_no = $bank_data[1];
+                    $collection_amount = $bank_data[2];
+                    $bank_infos                             = Bank::find($bank_id);
+                    # BANK TRANSACTION DATA
+                    $transaction_data                        = new BankTransaction;
+                    $transaction_data['user_id']             = Auth::id();
+                    $transaction_data['bank_id']             = $bank_id;
+                    $transaction_data['branch_id']           = $branch_id;
+                    $transaction_data['type']                = 22;
+                    $transaction_data['purpose']             = "Sale Collection";
+                    $transaction_data['tranaction_note']     = $referance_no;
+                    $transaction_data['debit']              = $collection_amount;
+                    $transaction_data['transaction_date']    = $sale_date;
+                    $transaction_data['on_transaction_date'] = $sale_date . " " . date("H:i:s");
+                    $transaction_data->save();
 
 
+                    $data->transactionables()->save($transaction_data);
 
-                    if ($campaignProduct) {
-                        if ($campaignProduct->discount_type == 'amount' &&  $campaignProduct->discount_amount > 0) {
+                    $bank_infos->bank_balance    = $bank_infos->bank_balance + $collection_amount;
+                    $bank_infos->save();
+                }
+            }
 
-                            if ($totalQty >= $campaignProduct->discount_qty) {
-                                $times2 = floor($totalQty / $campaignProduct->discount_qty);
-                                $discount_valuse = $times2 * $campaignProduct->discount_amount;
-                            }
-                        }
+            if (!empty($staff_due_list)) {
+                foreach ($staff_due_list as $due) {
+                    $staff_id       = $due[0];
+                    $amount         = $due[1];
+
+                    if ($staff_id && $amount > 0) {
+                        $staff_ledger                       = new StaffLedger();
+                        $staff_ledger->user_id              = Auth::user()->id;
+                        $staff_ledger->branch_id            = $branch_id;
+                        $staff_ledger->staff_id             = $staff_id;
+                        $staff_ledger->sale_id              = $sale_id;
+                        $staff_ledger->debit                = $amount;
+                        $staff_ledger->remarks              = $remarks;
+                        $staff_ledger->transaction_date     = $sale_date;
+                        $staff_ledger->on_transaction_date  = $sale_date . " " . date("H:i:s");
+                        $staff_ledger->save();
+
+                        $staff = User::find($staff_id);
+                        $staff->balance += $amount;
+                        $staff->save();
                     }
                 }
+            }
+            if (!empty($customer_due_list)) {
+                foreach ($customer_due_list as $customer_due) {
+                    $customer_id       = $customer_due[0];
+                    $amount         = $customer_due[1];
 
-                $sale_datas                     = new SaleProduct();
-                $sale_datas->sale_id            = $sale_id;
-                $sale_datas->product_id         = $product_id;
-                $sale_datas->company_id         = $check_product_info->company_id;
-                $sale_datas->purchase_price     = $sale_cost_per;
-                $sale_datas->sale_price         = $sale_price;
-                $sale_datas->single_quantity    = $quantity;
-                $sale_datas->campaign_discount  = $discount_valuse;
-                $sale_datas->box_quantity       = $box_quantity;
-                $sale_datas->free_quantity      = $free_quantity;
-                $sale_datas->total_quantity     = ($check_product_info->box_size * $box_quantity) + $quantity;
-                $sale_datas->sale_date          = $sale_date;
-                $sale_datas->on_sale_date       = $sale_date . " " . date("H:i:s");
-                $sale_datas->save();
+                    if ($customer_id && $amount > 0) {
+                        $staff_ledger = new CustomerLedger();
+                        $staff_ledger->user_id = Auth::user()->id;
+                        $staff_ledger->branch_id = $branch_id;
+                        $staff_ledger->customer_id = $customer_id;
+                        $staff_ledger->sale_id  = $sale_id;
+                        $staff_ledger->debit = $amount;
+                        $staff_ledger->remarks = $remarks;
+                        $staff_ledger->type = 1;
+                        $staff_ledger->purpose = "Daily Sale";
+                        $staff_ledger->transaction_date = $sale_date;
+                        $staff_ledger->on_transaction_date = $sale_date . " " . date("H:i:s");
+                        $staff_ledger->save();
 
-                $sale_datas->productLedgers()->create([
-                    'user_id'               => Auth::user()->id,
-                    'purpose'               => "Sale",
-                    'product_id'            => $product_id,
-                    'in'                    => "0",
-                    'out'                   => $sumqty,
-                    'transaction_date'      => $sale_date,
-                    'on_transaction_date'   => $sale_date . ' ' . date('H:i:s')
-                ]);
+                        $customer_info           = Customer::find($customer_id);
+                        $customer_info->due_amount += $amount;
+                        $customer_info->save();
+                    }
+                }
+            }
 
-                $stock_infos_siam->available_stock   -= $sumqty;
-                $stock_infos_siam->save();
+            if (!empty($expense_list)) {
+                foreach ($expense_list as $expense) {
+                    $expense_id     = $expense[0];
+                    $amount         = $expense[1];
+
+                    if ($expense_id && $amount > 0) {
+                        $payment_data                   = new Expense();
+                        $payment_data->user_id          = Auth::id();
+                        $payment_data->category_id      = $expense_id;
+                        $payment_data->branch_id        = $branch_id;
+                        $payment_data->sale_id          = $sale_id;
+                        $payment_data->expense_amount   = $amount;
+                        $payment_data->remarks          = $remarks;
+                        $payment_data->expense_date     = $sale_date;
+                        $payment_data->on_expense_date  = $sale_date . " " . date("H:i:s");
+                        $payment_data->save();
+                    }
+                }
+            }
+            if (!empty($refund_expense_list)) {
+                foreach ($refund_expense_list as $refund_expense) {
+                    $refund_expense_id     = $refund_expense[0];
+                    $refund_expense_amount = $refund_expense[1];
+
+                    if ($refund_expense_id && $refund_expense_amount > 0) {
+                        $payment_data                   = new RefundExpenseLedger();
+                        $payment_data->user_id          = Auth::id();
+                        $payment_data->branch_id        = $branch_id;
+                        $payment_data->refund_expense_id = $refund_expense_id;
+                        $payment_data->sale_id          = $sale_id;
+                        $payment_data->debit            = $refund_expense_amount;
+                        $payment_data->remarks          = $remarks;
+                        $payment_data->transaction_date     = $sale_date;
+                        $payment_data->on_transaction_date  = $sale_date . " " . date("H:i:s");
+                        $payment_data->save();
+
+                        $expense_info              = RefundExpense::find($refund_expense_id);
+                        $expense_info->balance    += $refund_expense_amount;
+                        $expense_info->save();
+                    }
+                }
             }
 
             DB::commit();
 
-            return $response_data = [
+            $response_data = [
                 'status'    => 'success',
                 'message'   => 'Sale invoice create successfully',
                 'sale_id'   => $sale_id,

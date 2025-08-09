@@ -79,7 +79,7 @@ class PurchaseController extends Controller
      */
     public function create()
     {
-        
+
         $all_supplier   = Supplier::when($this->branch_id > 0, function ($query) {
             return $query->where('branch_id', $this->branch_id);
         })->orderBy('supplier_name', 'asc')->get();
@@ -93,7 +93,7 @@ class PurchaseController extends Controller
             return $query->where('id', $this->branch_id);
         })->get();
 
-        return view('purchase.create', compact( 'all_supplier', 'all_bank', 'all_company', 'all_branch'));
+        return view('purchase.create', compact('all_supplier', 'all_bank', 'all_company', 'all_branch'));
     }
 
     /**
@@ -130,7 +130,7 @@ class PurchaseController extends Controller
         $supplier_id        = $request->supplier_id;
         $branch_id          = $request->branch_id;
         $bank_id_list       = $request->bank_id;
-        $bank_reference_list= $request->referance_no;
+        $bank_reference_list = $request->referance_no;
         $bank_amount_list   = $request->collection_amount;
         $discount_amount    = $request->discount_amount == '' ? 0 : $request->discount_amount;
         $shipping_cost      = $request->shipping_cost == '' ? 0 : $request->shipping_cost;
@@ -143,7 +143,7 @@ class PurchaseController extends Controller
         $vat_no             = $request->vat_no;
         $total_quantity     = $request->purchase_qty;
         $total_free_quantity = $request->free_qty;
-        
+
 
         if ($manual_invoice != "") {
             $check_invoice = Purchase::where('manual_invoice', $manual_invoice)->count();
@@ -185,8 +185,8 @@ class PurchaseController extends Controller
         }
 
         $total_payment_amount   = $payment_amount + $discount_amount;
-        if ($total_payment_amount > ($total_payable_amount+
-        $vat_amount+$shipping_cost)) {
+        if ($total_payment_amount > ($total_payable_amount +
+            $vat_amount + $shipping_cost)) {
             $messa_data = [
                 'status' => 'invalid_payment',
                 'message' => 'Payment & Discount Amount Bigger Then Payable Amount.',
@@ -332,7 +332,7 @@ class PurchaseController extends Controller
     public function destroy(Purchase $purchase)
     {
         // dd($purchase);
-        $purchase->load( 'transactionables');
+        $purchase->load('transactionables');
         $payable_amount     = $purchase->payable_amount;
         $shipping_cost      = $purchase->shipping_cost;
         $vat_amount         = $purchase->vat_amount;

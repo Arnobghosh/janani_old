@@ -12,12 +12,12 @@
                     </div>
                     <div class="card-body">
                         <form method="post" action="{{ route('sale.store') }}" style="margin-top: -20px;">
-                        @csrf
+                            @csrf
                             <div class="row">
                                 <div class="col-12 col-md-4 col-lg-4">
                                     <div class="form-group mb-4">
                                         <div class="w-100 d-flex justify-content-between pr-2">
-                                            <label >Invoice No <span style="color: red;">*</span></label>
+                                            <label>Invoice No <span style="color: red;">*</span></label>
                                         </div>
                                         <input type="text" class="form-control" name="invoice"
                                             value="INV-{{ time() }}" />
@@ -66,7 +66,8 @@
                                 <div class="col-12 col-md-4 col-lg-4">
                                     <div class="form-group mb-4">
                                         <div class="w-100 d-flex justify-content-between pr-2">
-                                            <label for="sale_date">Delivery Man Name<span style="color: red;">*</span></label>
+                                            <label for="sale_date">Delivery Man Name<span
+                                                    style="color: red;">*</span></label>
                                         </div>
                                         <select class="form-control select2_demo" id="delivery_id" name="delivery_id">
                                             <option value="">Select an Option</option>
@@ -100,60 +101,66 @@
                                     <div class="col-12 col-md-4 col-lg-4">
                                         <div class="form-group mb-4">
                                             <div class="w-100 d-flex justify-content-between pr-2">
-                                                <label >{{$category->name}} Sale Value <span style="color: red;">*</span></label>
+                                                <label>{{ $category->name }} Sale Value <span
+                                                        style="color: red;">*</span></label>
                                             </div>
-                                            <input type="number" step="any" class="form-control" name="sale_value_{{$index+1}}" value="" required/>
+                                            <input type="number" step="any" class="form-control"
+                                                name="sale_value_{{ $index + 1 }}" value="" required />
                                         </div>
                                     </div>
                                     <div class="col-12 col-md-4 col-lg-4">
                                         <div class="form-group mb-4">
                                             <div class="w-100 d-flex justify-content-between pr-2">
-                                                <label >{{$category->name}} Sale Return Value </label>
+                                                <label>{{ $category->name }} Sale Return Value </label>
                                             </div>
-                                            <input type="number" step="any" class="form-control" name="sale_return_{{$index+1}}" value="" />
+                                            <input type="number" step="any" class="form-control"
+                                                name="sale_return_{{ $index + 1 }}" value="" />
                                         </div>
                                     </div>
                                     <div class="col-12 col-md-4 col-lg-4">
                                         <div class="form-group mb-4">
                                             <div class="w-100 d-flex justify-content-between pr-2">
-                                                <label >{{$category->name}} Damage Value</label>
+                                                <label>{{ $category->name }} Damage Value</label>
                                             </div>
-                                            <input type="number" step="any" class="form-control" name="damage_{{$index+1}}" value="" />
+                                            <input type="number" step="any" class="form-control"
+                                                name="damage_{{ $index + 1 }}" value="" />
                                         </div>
                                     </div>
-                                    
                                 @endforeach
-                                <div class="col-12 col-md-4 col-lg-4">
-                                        <div class="form-group mb-4">
-                                            <div class="w-100 d-flex justify-content-between pr-2">
-                                                <label >Total Sale Value </label>
-                                            </div>
-                                            <input type="text" class="form-control" name="total_amount" value="" readonly/>
-                                        </div>
-                                    </div>
-                                <div class="col-12 col-md-4 col-lg-4">
-                                        <div class="form-group mb-4">
-                                            <div class="w-100 d-flex justify-content-between pr-2">
-                                                <label >Total Sale Return Value </label>
-                                            </div>
-                                            <input type="text" class="form-control" name="total_sale_return_amount" value="" readonly/>
-                                        </div>
-                                    </div>
                                 <div class="col-12 col-md-4 col-lg-4">
                                     <div class="form-group mb-4">
                                         <div class="w-100 d-flex justify-content-between pr-2">
-                                            <label >Total Damage Value </label>
+                                            <label>Total Sale Value </label>
                                         </div>
-                                        <input type="text" class="form-control" name="total_damage_amount" value="" readonly/>
+                                        <input type="text" class="form-control" name="total_amount" value=""
+                                            readonly />
                                     </div>
                                 </div>
                                 <div class="col-12 col-md-4 col-lg-4">
                                     <div class="form-group mb-4">
                                         <div class="w-100 d-flex justify-content-between pr-2">
-                                            <label >Select Staff</label>
+                                            <label>Total Sale Return Value </label>
                                         </div>
-                                        <select class="form-control select2_demo select_due_staff_id" name="select_due_staff_id"
-                                        id="select_due_staff_id">
+                                        <input type="text" class="form-control" name="total_sale_return_amount"
+                                            value="" readonly />
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4 col-lg-4">
+                                    <div class="form-group mb-4">
+                                        <div class="w-100 d-flex justify-content-between pr-2">
+                                            <label>Total Damage Value </label>
+                                        </div>
+                                        <input type="text" class="form-control" name="total_damage_amount"
+                                            value="" readonly />
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4 col-lg-4">
+                                    <div class="form-group mb-4">
+                                        <div class="w-100 d-flex justify-content-between pr-2">
+                                            <label>Select Staff</label>
+                                        </div>
+                                        <select class="form-control select2_demo select_due_staff_id"
+                                            name="select_due_staff_id" id="select_due_staff_id">
                                             <option value="">Select an Option</option>
                                             @foreach ($all_staff as $key => $staff)
                                                 <option value="{{ $staff->id }}">
@@ -167,10 +174,10 @@
                                 <div class="col-12 col-md-4 col-lg-4">
                                     <div class="form-group mb-4">
                                         <div class="w-100 d-flex justify-content-between pr-2">
-                                            <label >Select Expense</label>
+                                            <label>Select Expense</label>
                                         </div>
-                                        <select class="form-control select2_demo select_expense_id" name="select_expense_id"
-                                        id="select_expense_id">
+                                        <select class="form-control select2_demo select_expense_id"
+                                            name="select_expense_id" id="select_expense_id">
                                             <option value="">Select an Option</option>
                                             @foreach ($all_expense as $key => $expense)
                                                 <option value="{{ $expense->id }}">
@@ -184,10 +191,10 @@
                                 <div class="col-12 col-md-4 col-lg-4">
                                     <div class="form-group mb-4">
                                         <div class="w-100 d-flex justify-content-between pr-2">
-                                            <label >Select Expense Refund</label>
+                                            <label>Select Expense Refund</label>
                                         </div>
-                                        <select class="form-control select2_demo select_expense_refund_id" name="select_expense_refund_id"
-                                        id="select_expense_refund_id">
+                                        <select class="form-control select2_demo select_expense_refund_id"
+                                            name="select_expense_refund_id" id="select_expense_refund_id">
                                             <option value="">Select an Option</option>
                                             @foreach ($all_refund_expense as $key => $refund)
                                                 <option value="{{ $refund->id }}">
@@ -198,42 +205,45 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-12 col-md-4 col-lg-4 m-0" id="staff_due_ids" ></div>
-                                <div class="col-12 col-md-4 col-lg-4 m-0" id="expense_ids" ></div>
-                                <div class="col-12 col-md-4 col-lg-4 m-0" id="refund_expense_ids" ></div>
+                                <div class="col-12 col-md-4 col-lg-4 m-0" id="staff_due_ids"></div>
+                                <div class="col-12 col-md-4 col-lg-4 m-0" id="expense_ids"></div>
+                                <div class="col-12 col-md-4 col-lg-4 m-0" id="refund_expense_ids"></div>
                             </div>
                             <div class="row">
                                 <div class="col-12 col-md-4 col-lg-4">
-                                        <div class="form-group mb-4">
-                                            <div class="w-100 d-flex justify-content-between pr-2">
-                                                <label >Total Staff Due </label>
-                                            </div>
-                                            <input type="text" class="form-control" name="total_staff_due" value="" readonly/>
+                                    <div class="form-group mb-4">
+                                        <div class="w-100 d-flex justify-content-between pr-2">
+                                            <label>Total Staff Due </label>
                                         </div>
+                                        <input type="text" class="form-control" name="total_staff_due" value=""
+                                            readonly />
                                     </div>
-                                <div class="col-12 col-md-4 col-lg-4">
-                                        <div class="form-group mb-4">
-                                            <div class="w-100 d-flex justify-content-between pr-2">
-                                                <label >Total Expense Amount </label>
-                                            </div>
-                                            <input type="text" class="form-control" name="total_expense_amount" value="" readonly/>
-                                        </div>
-                                    </div>
+                                </div>
                                 <div class="col-12 col-md-4 col-lg-4">
                                     <div class="form-group mb-4">
                                         <div class="w-100 d-flex justify-content-between pr-2">
-                                            <label >Total Expense Refund </label>
+                                            <label>Total Expense Amount </label>
                                         </div>
-                                        <input type="text" class="form-control" name="total_expense_refund_amount" value="" readonly/>
+                                        <input type="text" class="form-control" name="total_expense_amount"
+                                            value="" readonly />
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4 col-lg-4">
+                                    <div class="form-group mb-4">
+                                        <div class="w-100 d-flex justify-content-between pr-2">
+                                            <label>Total Expense Refund </label>
+                                        </div>
+                                        <input type="text" class="form-control" name="total_expense_refund_amount"
+                                            value="" readonly />
                                     </div>
                                 </div>
                                 <div class="col-12 col-md-4 col-lg-4" id="customer_list">
                                     <div class="form-group mb-4">
                                         <div class="w-100 d-flex justify-content-between pr-2">
-                                            <label >Select Customer's</label>
+                                            <label>Select Customer's</label>
                                         </div>
-                                        <select class="form-control select2_demo select_customer_id" name="select_customer_id"
-                                        id="select_customer_id">
+                                        <select class="form-control select2_demo select_customer_id"
+                                            name="select_customer_id" id="select_customer_id">
                                             <option value="">Select an Option</option>
                                             @foreach ($customers as $key => $customer)
                                                 <option value="{{ $customer->id }}">
@@ -247,93 +257,97 @@
                             </div>
                             <div class="row">
                                 <div class="col-12" id="field_container">
-                                <div class="d-flex flex-column flex-md-row align-items-md-center" style=" gap: 12px;">
-                                    <div class="d-flex align-items-md-center flex-column flex-md-row bank-data-info"
-                                        style="flex-grow: 1; gap: 12px;">
-                                        <div class="form-group mb-md-4 w-100">
-                                            <label style="text-wrap: nowrap;">Payment Method</label>
-                                            <select class="form-control bank_type" id="bank_type" name="bank_type"
-                                                required>
-                                                <option value="">Select an option</option>
-                                                <option value="Cash">Cash</option>
-                                                <option value="Bank">Bank</option>
-                                                <option value="Mobile Bank">Mobile Bank</option>
-                                                <option value="Others">Others</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-group referance_no d-none mb-md-4 w-100">
-                                            <label>Account</label>
-                                            <select class="form-control select2_demo bank_id" id="bank_id"
-                                                name="bank_id[]" required>
-                                                <option value="">Select an option</option>
+                                    <div class="d-flex flex-column flex-md-row align-items-md-center" style=" gap: 12px;">
+                                        <div class="d-flex align-items-md-center flex-column flex-md-row bank-data-info"
+                                            style="flex-grow: 1; gap: 12px;">
+                                            <div class="form-group mb-md-4 w-100">
+                                                <label style="text-wrap: nowrap;">Payment Method</label>
+                                                <select class="form-control bank_type" id="bank_type" name="bank_type"
+                                                    required>
+                                                    <option value="">Select an option</option>
+                                                    <option value="Cash">Cash</option>
+                                                    <option value="Bank">Bank</option>
+                                                    <option value="Mobile Bank">Mobile Bank</option>
+                                                    <option value="Others">Others</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group referance_no d-none mb-md-4 w-100">
+                                                <label>Account</label>
+                                                <select class="form-control select2_demo bank_id" id="bank_id"
+                                                    name="bank_id[]" required>
+                                                    <option value="">Select an option</option>
 
-                                            </select>
+                                                </select>
+                                            </div>
+                                            <div class="form-group referance_no d-none mb-md-4 w-100">
+                                                <label>Reference No</label>
+                                                <input class="form-control main_referance_no" type="text"
+                                                    name="referance_no[]">
+                                            </div>
+                                            <div class="form-group mb-md-4 w-100">
+                                                <label>Amount</label>
+                                                <input class="form-control collection_amount" type="number"
+                                                    step="any" name="collection_amount[]" required>
+                                            </div>
                                         </div>
-                                        <div class="form-group referance_no d-none mb-md-4 w-100">
-                                            <label>Reference No</label>
-                                            <input class="form-control main_referance_no" type="text"
-                                                name="referance_no[]">
-                                        </div>
-                                        <div class="form-group mb-md-4 w-100">
-                                            <label>Amount</label>
-                                            <input class="form-control collection_amount" type="number" step="any"
-                                                name="collection_amount[]" required>
-                                        </div>
+                                        <button class="btn btn-danger mt-1 remove" onclick="removeField(this)">
+                                            <i class="ft-trash"></i>
+                                        </button>
+                                        <button class="btn btn-success mt-1" onclick="addField()">
+                                            <i class="ft-plus"></i>
+                                        </button>
                                     </div>
-                                    <button class="btn btn-danger mt-1 remove" onclick="removeField(this)">
-                                        <i class="ft-trash"></i>
-                                    </button>
-                                    <button class="btn btn-success mt-1" onclick="addField()">
-                                        <i class="ft-plus"></i>
-                                    </button>
+
                                 </div>
-                            
-                            </div>
-                            <div class="col-12 col-md-3 col-lg-3">
-                                        <div class="form-group mb-4">
-                                            <div class="w-100 d-flex justify-content-between pr-2">
-                                                <label >Total Customer Due </label>
-                                            </div>
-                                            <input type="text" class="form-control" name="total_customer_due" value="" readonly/>
-                                        </div>
-                                    </div>
-                                <div class="col-12 col-md-3 col-lg-3">
-                                        <div class="form-group mb-4">
-                                            <div class="w-100 d-flex justify-content-between pr-2">
-                                                <label >Total Collection </label>
-                                            </div>
-                                            <input type="text" class="form-control" name="total_collection" value="" readonly/>
-                                        </div>
-                                    </div>
                                 <div class="col-12 col-md-3 col-lg-3">
                                     <div class="form-group mb-4">
                                         <div class="w-100 d-flex justify-content-between pr-2">
-                                            <label >Discount </label>
+                                            <label>Total Customer Due </label>
                                         </div>
-                                        <input type="text" class="form-control" name="discount_amount" value="" readonly/>
+                                        <input type="text" class="form-control" name="total_customer_due"
+                                            value="" readonly />
                                     </div>
                                 </div>
                                 <div class="col-12 col-md-3 col-lg-3">
                                     <div class="form-group mb-4">
                                         <div class="w-100 d-flex justify-content-between pr-2">
-                                            <label >Due Amount </label>
+                                            <label>Total Collection </label>
                                         </div>
-                                        <input type="text" class="form-control" name="due_amount" value="" readonly/>
+                                        <input type="text" class="form-control" name="total_collection"
+                                            value="" readonly />
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-3 col-lg-3">
+                                    <div class="form-group mb-4">
+                                        <div class="w-100 d-flex justify-content-between pr-2">
+                                            <label>Discount </label>
+                                        </div>
+                                        <input type="text" class="form-control" name="discount_amount"
+                                            value="" />
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-3 col-lg-3">
+                                    <div class="form-group mb-4">
+                                        <div class="w-100 d-flex justify-content-between pr-2">
+                                            <label>Due Amount </label>
+                                        </div>
+                                        <input type="text" class="form-control" name="due_amount" value=""
+                                            readonly />
                                     </div>
                                 </div>
 
-                            
-
-                            <div class="col-12">
 
 
-                                <div class="form-group">
-                                    <label>Notes</label>
-                                    <textarea name="remarks" class="form-control"></textarea>
+                                <div class="col-12">
+
+
+                                    <div class="form-group">
+                                        <label>Notes</label>
+                                        <textarea name="remarks" class="form-control"></textarea>
+                                    </div>
+
                                 </div>
-
                             </div>
-                        </div>
 
                     </div>
                     </form>
@@ -461,7 +475,7 @@
                                         </div>
                                     </div>`;
 
-                   
+
 
                     // Append the new row to the table
                     $('#staff_due_ids').append(newRow);
@@ -503,14 +517,14 @@
                                         </div>
                                     </div>`;
 
-                   
+
 
                     // Append the new row to the table
                     $('#expense_ids').append(newRow);
                 }
 
             })
-            
+
             $(".select_expense_refund_id").change(function(e) {
                 e.preventDefault();
                 var due_staff_id = $(".select_expense_refund_id :selected").val();
@@ -546,24 +560,24 @@
                                         </div>
                                     </div>`;
 
-                   
+
 
                     // Append the new row to the table
                     $('#refund_expense_ids').append(newRow);
                 }
 
             })
-            
+
         });
-        $(document).ready(function () {
-            $("#select_customer_id").change(function (e) {
+        $(document).ready(function() {
+            $("#select_customer_id").change(function(e) {
                 e.preventDefault();
 
                 var due_staff_id = $("#select_customer_id :selected").val();
                 var staff_name = $("#select_customer_id :selected").text();
                 var productExists = false;
 
-                $('.customer_id').each(function () {
+                $('.customer_id').each(function() {
                     var existingProductId = $(this).val();
                     if (existingProductId == due_staff_id) {
                         productExists = true;
@@ -611,7 +625,7 @@
         });
         // Discount Calculation
         // Discount Calculation
-        
+
         // Trigger on input change
         let debounceTimer;
         $(document).on('keyup', '.quantity,.box_quantity', function(e) {
@@ -790,11 +804,11 @@
     </script>
     <script>
         function calculateTotals() {
-            var sale_value     = parseFloat($('[name="sale_value_1"]').val()) || 0;
-            var sale_value_2   = parseFloat($('[name="sale_value_2"]').val()) || 0;
-            var sale_return    = parseFloat($('[name="sale_return_1"]').val()) || 0;
-            var sale_return_2  = parseFloat($('[name="sale_return_2"]').val()) || 0;
-            var damage_value   = parseFloat($('[name="damage_1"]').val()) || 0;
+            var sale_value = parseFloat($('[name="sale_value_1"]').val()) || 0;
+            var sale_value_2 = parseFloat($('[name="sale_value_2"]').val()) || 0;
+            var sale_return = parseFloat($('[name="sale_return_1"]').val()) || 0;
+            var sale_return_2 = parseFloat($('[name="sale_return_2"]').val()) || 0;
+            var damage_value = parseFloat($('[name="damage_1"]').val()) || 0;
             var damage_value_2 = parseFloat($('[name="damage_2"]').val()) || 0;
             var discount_amount = parseFloat($('[name="discount_amount"]').val()) || 0;
 
@@ -824,11 +838,13 @@
                 total_collection += parseFloat(element.value) || 0;
             });
 
-            due_amount = (sale_value+sale_value_2)-(sale_return+sale_return_2+damage_value+damage_value_2+total_staff_due_amount+total_expense+total_expense_refund+total_customer_due+total_collection);
+            due_amount = (sale_value + sale_value_2) - (sale_return + sale_return_2 + damage_value + damage_value_2 +
+                total_staff_due_amount + total_expense + total_expense_refund + total_customer_due + total_collection +
+                discount_amount);
 
-            $('[name="total_amount"]').val(sale_value+sale_value_2);
-            $('[name="total_sale_return_amount"]').val(sale_return+sale_return_2);
-            $('[name="total_damage_amount"]').val(damage_value+damage_value_2);
+            $('[name="total_amount"]').val(sale_value + sale_value_2);
+            $('[name="total_sale_return_amount"]').val(sale_return + sale_return_2);
+            $('[name="total_damage_amount"]').val(damage_value + damage_value_2);
             $('[name="total_staff_due"]').val(total_staff_due_amount);
             $('[name="total_expense_amount"]').val(total_expense);
             $('[name="total_expense_refund_amount"]').val(total_expense_refund);
@@ -839,17 +855,17 @@
 
         // On row update
         // On row update
-        $(document).on('keyup', '.collection_amount,.staff_due_amounts,.expense_amounts,.refund_expense_amounts,.customer_due_amounts, input[name="sale_value_1"],input[name="sale_value_2"],input[name="sale_return_1"],input[name="sale_return_2"],input[name="damage_1"],input[name="damage_2"]', function() {
-            calculateTotals();
-        });
-
-
-        
+        $(document).on('keyup',
+            '.collection_amount,.staff_due_amounts,.expense_amounts,.refund_expense_amounts,.customer_due_amounts, input[name="sale_value_1"],input[name="sale_value_2"],input[name="sale_return_1"],input[name="sale_return_2"],input[name="damage_1"],input[name="damage_2"],input[name="discount_amount"]',
+            function() {
+                calculateTotals();
+            });
     </script>
 
     <script>
         $(".bill_create").click(function(e) {
             e.preventDefault();
+            var branch_id = $("[name=branch_id] :selected").val();
             var area_id = $("[name=area_id] :selected").val();
             var dsr_id = $("[name=dsr_id] :selected").val();
             var delivery_id = $("[name=delivery_id] :selected").val();
@@ -864,6 +880,7 @@
             var damage_1 = $("[name=damage_1]").val();
             var damage_2 = $("[name=damage_2]").val();
             var due_amount = $("[name=due_amount]").val();
+            var discount_amount = $("[name=discount_amount]").val();
 
             if (grand_total == undefined || grand_total == null || grand_total == NaN || grand_total == 0) {
                 Swal.fire({
@@ -1030,7 +1047,9 @@
                     expense_list: expense_list,
                     refund_expense_list: refund_expense_list,
                     customer_due_list: customer_due_list,
-                    banks_datas: collection_list  
+                    banks_datas: collection_list,
+                    discount_amount: discount_amount,
+                    branch_id: branch_id,
                 },
                 success: function(data) {
                     // $(".bill_create").prop("disabled", false);
@@ -1045,9 +1064,9 @@
                         });
 
                         setTimeout(() => {
-                            var url = "{{ route('sale.show', ['sale' => ':id']) }}"
-                                .replace(':id', data.sale_id);
-                            window.open(url, '_blank');
+                            // var url = "{{ route('sale.show', ['sale' => ':id']) }}"
+                            //     .replace(':id', data.sale_id);
+                            // window.open(url, '_blank');
                             location
                                 .reload(); // Forces a reload from the server, ignoring the cache
                         }, 3000);

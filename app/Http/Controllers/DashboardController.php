@@ -51,7 +51,6 @@ class DashboardController extends Controller
                 DB::raw("SUM(total_sale_cost) as today_sale_cost"),
                 DB::raw("SUM(total_amount) as today_total_sales"),
                 DB::raw("SUM(total_discount) as today_total_discount"),
-                DB::raw("SUM(total_quantity) as today_total_quantity"),
                 DB::raw("SUM(collection_amount) as today_collection_amount")
             )
             ->where('sales.sale_date', Carbon::now()->format('Y-m-d'))
@@ -72,7 +71,6 @@ class DashboardController extends Controller
                 DB::raw("SUM((total_amount - total_discount)-total_sale_cost) as monthly_sale_profit"),
                 DB::raw("SUM(total_amount - total_discount) as monthly_total_sales"),
                 DB::raw("SUM(total_discount) as monthly_total_discount"),
-                DB::raw("SUM(total_quantity) as monthly_total_quantity"),
                 DB::raw("SUM(collection_amount) as monthly_collection_amount")
             )
             ->whereYear('sale_date', Carbon::now()->year)
